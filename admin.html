@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Administrador - De todo TV</title>
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+
+    <div id="vistaLogin" class="login-box">
+        <h2>🔐 Acceso Administrador / Cajeros</h2>
+        <p>Ingresa tus credenciales para gestionar la parabólica</p>
+        <input type="text" id="loginUser" placeholder="Usuario (admin, cajero1 o cajero2)">
+        <input type="password" id="loginPass" placeholder="Contraseña">
+        <button onclick="iniciarSesion()">Ingresar</button>
+        <p style="margin-top: 15px;"><a href="index.html" style="color:#2563eb; text-decoration:none; font-size:0.9rem;">← Volver a la página principal</a></p>
+    </div>
+
+    <div id="vistaAdmin" class="hidden">
+        <nav class="navbar">
+            <h1 class="titulo-logo">
+                <img src="img/logo.png" alt="Logo" class="logo">
+                Panel de Administración - De todo TV
+            </h1>
+            <div>
+                <a href="index.html" class="btn-login-nav" style="margin-right: 10px;">Ver Página Pública</a>
+                <button class="btn-danger" onclick="cerrarSesion()">Cerrar Sesión</button>
+            </div>
+        </nav>
+
+        <div class="container">
+            <!-- Resumen Financiero del Día / Cartera -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h4>Recaudado Hoy (Pagos + Abonos)</h4>
+                    <p id="statRecaudado" style="color: #16a34a;">$0</p>
+                </div>
+                <div class="stat-card">
+                    <h4>Total Por Cobrar (Saldos)</h4>
+                    <p id="statDeudas" style="color: #dc2626;">$0</p>
+                </div>
+                <div class="stat-card">
+                    <h4>Gastos Hoy</h4>
+                    <p id="statGastos" style="color: #ca8a04;">$0</p>
+                </div>
+                <div class="stat-card">
+                    <h4>Balance Neto Hoy</h4>
+                    <p id="statBalance" style="color: #2563eb;">$0</p>
+                </div>
+            </div>
+
+            <!-- Accesos Directos a Cada Módulo -->
+            <div class="panel-section">
+                <h2>🧭 Módulos de Gestión</h2>
+                <p style="font-size: 0.88rem; color: #64748b; margin-bottom: 16px;">
+                    Selecciona el espacio de trabajo que necesitas abrir para mantener cada vista ligera y ordenada:
+                </p>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;">
+                    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;">
+                        <div>
+                            <h3 style="margin: 0 0 6px 0; font-size: 1.05rem;">💰 Cobros y Abonos</h3>
+                            <p style="margin: 0; font-size: 0.84rem; color: #475569;">Generar cobros individuales, registrar abonos, marcar pagos completos, enviar WhatsApp e imprimir tiquetes.</p>
+                        </div>
+                        <a href="cobros.html" class="btn-success" style="text-align: center; text-decoration: none; padding: 10px 14px; border-radius: 6px; font-weight: 600;">Abrir Cobros</a>
+                    </div>
+
+                    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;">
+                        <div>
+                            <h3 style="margin: 0 0 6px 0; font-size: 1.05rem;">👥 Directorio de Clientes</h3>
+                            <p style="margin: 0; font-size: 0.84rem; color: #475569;">Registrar nuevos suscriptores, calcular proporcional al día 30, editar datos, suspender/activar o buscar por código/cédula.</p>
+                        </div>
+                        <a href="clientes.html" class="btn-primary" style="text-align: center; text-decoration: none; padding: 10px 14px; border-radius: 6px; font-weight: 600;">Abrir Clientes</a>
+                    </div>
+
+                    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;">
+                        <div>
+                            <h3 style="margin: 0 0 6px 0; font-size: 1.05rem;">💸 Gastos del Negocio</h3>
+                            <p style="margin: 0; font-size: 0.84rem; color: #475569;">Registrar salidas de dinero por compras o mantenimiento y revisar el listado de gastos.</p>
+                        </div>
+                        <a href="gastos.html" class="btn-danger" style="text-align: center; text-decoration: none; padding: 10px 14px; border-radius: 6px; font-weight: 600;">Abrir Gastos</a>
+                    </div>
+
+                    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;">
+                        <div>
+                            <h3 style="margin: 0 0 6px 0; font-size: 1.05rem;">📅 Cierres Diarios y Mes</h3>
+                            <p style="margin: 0; font-size: 0.84rem; color: #475569;">Hacer cierre diario, imprimir tiquete de firma para Cajero 1 / Cajero 2, reiniciar el día a $0 y ver el resumen del mes (día 30).</p>
+                        </div>
+                        <a href="cierres.html" class="btn-warning" style="text-align: center; text-decoration: none; padding: 10px 14px; border-radius: 6px; font-weight: 600;">Abrir Cierres</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Seguridad y Acceso -->
+            <div class="panel-section" id="seccionSeguridad" style="max-width: 500px;">
+                <h2>🔒 Seguridad y Acceso</h2>
+                <p style="font-size: 0.85rem; color: #64748b;">
+                    Cuentas activas: <strong>Administrador</strong>, <strong>Cajero 1</strong> (`cajero1`) y <strong>Cajero 2</strong> (`cajero2`). Cambia el usuario o la contraseña de acceso al panel.
+                </p>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <input type="text" id="nuevoAdminUser" placeholder="Nuevo Usuario" style="padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px;">
+                    <input type="password" id="nuevoAdminPass" placeholder="Nueva Contraseña" style="padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px;">
+                    <button class="btn-primary" onclick="cambiarCredencialesAdmin()">Guardar Nuevas Credenciales</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Directorio de Clientes - De todo TV</title>
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+    <nav class="navbar">
+        <h1 class="titulo-logo">
+            <img src="img/logo.png" alt="Logo" class="logo">
+            Directorio de Clientes - De todo TV
+        </h1>
+        <div>
+            <a href="admin.html" class="btn-secondary" style="margin-right: 8px; text-decoration: none; padding: 9px 12px; border-radius: 6px;">← Volver al Panel</a>
+            <a href="cobros.html" class="btn-success" style="margin-right: 8px; text-decoration: none; padding: 9px 12px; border-radius: 6px;">Cobros</a>
+            <a href="cierres.html" class="btn-warning" style="text-decoration: none; padding: 9px 12px; border-radius: 6px;">Cierres</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="panel-section" id="seccionClientes">
+            <h2 id="tituloFormCliente">👥 Directorio de Clientes (Por Código de Casa)</h2>
+            <input type="hidden" id="docOriginal">
+            <div class="form-grid">
+                <input type="text" id="cliCodigo" placeholder="Código Casa / Usuario (Ej: C-104)">
+                <input type="text" id="cliDoc" placeholder="Cédula / Documento">
+                <input type="text" id="cliNombre" placeholder="Nombre completo">
+                <input type="text" id="cliDireccion" placeholder="Dirección de la casa">
+                <input type="text" id="cliTelefono" placeholder="Celular WhatsApp">
+                <div>
+                    <label style="font-size: 0.72rem; color: #64748b; display:block;">Fecha de instalación:</label>
+                    <input type="date" id="cliFechaInst" style="width: 100%;">
+                </div>
+                <input type="text" inputmode="numeric" class="formato-pesos" id="cliTarifa" value="23.000" placeholder="Mensualidad (23.000)">
+                <select id="cliServicio">
+                    <option value="ACTIVO">Servicio ACTIVO</option>
+                    <option value="SUSPENDIDO">Servicio SUSPENDIDO</option>
+                </select>
+                <input type="text" id="cliNota" placeholder="Nota / Día de corte (Opcional)">
+            </div>
+
+            <div id="boxCobroMatricula" style="margin-bottom: 12px;">
+                <label style="font-size: 0.88rem; color: #1e293b; cursor: pointer;">
+                    <input type="checkbox" id="chkCobrarMatricula" checked>
+                    <strong>Calcular y cobrar ingreso proporcional hasta el día 30</strong> (base $23.000 / 30 días según fecha de instalación + matrícula $25.000)
+                </label>
+            </div>
+
+            <button class="btn-primary" id="btnGuardarCliente" onclick="guardarCliente()">Agregar Cliente Nuevo</button>
+            <button class="btn-secondary hidden" id="btnCancelarEdicion" onclick="limpiarFormularioCliente()">Cancelar Edición</button>
+
+            <div style="margin-top: 20px; margin-bottom: 10px;">
+                <input type="text" id="buscarClienteInput" onkeyup="renderizarTablaClientes()" placeholder="🔍 Buscar cliente por código de casa, nombre, dirección o cédula..." style="width: 100%; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.9rem;">
+            </div>
+
+            <div class="tabla-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Cód. Casa</th>
+                            <th>Nombre</th>
+                            <th>Dirección</th>
+                            <th>Cédula</th>
+                            <th>F. Instalación</th>
+                            <th>Mensualidad</th>
+                            <th>Estado</th>
+                            <th>Nota</th>
+                            <th>Gestión</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaAdminClientes">
+                        <tr><td colspan="9">Cargando clientes...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/clientes.js"></script>
+</body>
+</html>

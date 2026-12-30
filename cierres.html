@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cierres Diarios y Resumen del Mes - De todo TV</title>
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+    <nav class="navbar">
+        <h1 class="titulo-logo">
+            <img src="img/logo.png" alt="Logo" class="logo">
+            Cierres Diarios y Resumen del Mes - De todo TV
+        </h1>
+        <div>
+            <a href="admin.html" class="btn-secondary" style="margin-right: 8px; text-decoration: none; padding: 9px 12px; border-radius: 6px;">← Volver al Panel</a>
+            <a href="cobros.html" class="btn-success" style="margin-right: 8px; text-decoration: none; padding: 9px 12px; border-radius: 6px;">Cobros</a>
+            <a href="gastos.html" class="btn-danger" style="text-decoration: none; padding: 9px 12px; border-radius: 6px;">Gastos</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h4>Recaudado Hoy</h4>
+                <p id="hoyRecaudado" style="color: #16a34a;">$0</p>
+            </div>
+            <div class="stat-card">
+                <h4>Gastos Hoy</h4>
+                <p id="hoyGastos" style="color: #ca8a04;">$0</p>
+            </div>
+            <div class="stat-card">
+                <h4>Balance Neto Hoy (Firma)</h4>
+                <p id="hoyBalance" style="color: #2563eb;">$0</p>
+            </div>
+        </div>
+
+        <div class="panel-section">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 2px solid #f1f5f9; padding-bottom: 12px; margin-bottom: 16px;">
+                <h2 style="border: none; margin: 0; padding: 0;">📅 Historial Diario y Resumen del Mes</h2>
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                    <label for="filtroMesCierre" style="font-size: 0.85rem; font-weight: 600; color: #334155;">Mes (corte al 30):</label>
+                    <select id="filtroMesCierre" onchange="renderizarHistorialCierres()" style="padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.88rem;">
+                        <option value="TODOS">Todos los meses</option>
+                    </select>
+                    <button class="btn-warning" onclick="cerrarDiaEImprimir()">🖨️ Cerrar Día y Firmar</button>
+                    <button class="btn-primary" onclick="imprimirTiqueteResumenMes()">📊 Tiquete del Mes (Día 30)</button>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                <div>
+                    <span style="font-size: 0.78rem; color: #64748b; display: block;">Recaudado en el Mes</span>
+                    <strong id="mesTotalRecaudado" style="font-size: 1.05rem; color: #16a34a;">$0</strong>
+                </div>
+                <div>
+                    <span style="font-size: 0.78rem; color: #64748b; display: block;">Mensualidades / Otros (Mes)</span>
+                    <span id="mesDesgloseConceptos" style="font-size: 0.85rem; font-weight: 600; color: #334155;">Mens: $0 · Otros: $0</span>
+                </div>
+                <div>
+                    <span style="font-size: 0.78rem; color: #64748b; display: block;">Gastos en el Mes</span>
+                    <strong id="mesTotalGastos" style="font-size: 1.05rem; color: #ca8a04;">$0</strong>
+                </div>
+                <div>
+                    <span style="font-size: 0.78rem; color: #64748b; display: block;">Ingreso Neto del Mes (Pagos a Trabajadores)</span>
+                    <strong id="mesBalanceNeto" style="font-size: 1.1rem; color: #2563eb;">$0</strong>
+                </div>
+            </div>
+
+            <div class="tabla-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Hora Cierre</th>
+                            <th>Responsable</th>
+                            <th>Mensualidades</th>
+                            <th>Otros</th>
+                            <th>Total Recaudado</th>
+                            <th>Gastos</th>
+                            <th>Balance Neto</th>
+                            <th>Tiquete</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaCierresDiarios">
+                        <tr><td colspan="9">Cargando historial de cierres...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="area-tiquete" style="display: none;"></div>
+
+    <script src="js/config.js"></script>
+    <script src="js/cierres.js"></script>
+</body>
+</html>

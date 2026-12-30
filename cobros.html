@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cobros y Abonos - De todo TV</title>
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+    <nav class="navbar">
+        <h1 class="titulo-logo">
+            <img src="img/logo.png" alt="Logo" class="logo">
+            Cobros y Abonos - De todo TV
+        </h1>
+        <div>
+            <a href="admin.html" class="btn-secondary" style="margin-right: 8px; text-decoration: none; padding: 9px 12px; border-radius: 6px;">← Volver al Panel</a>
+            <a href="clientes.html" class="btn-primary" style="margin-right: 8px; text-decoration: none; padding: 9px 12px; border-radius: 6px;">Clientes</a>
+            <a href="cierres.html" class="btn-warning" style="text-decoration: none; padding: 9px 12px; border-radius: 6px;">Cierres</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="panel-section">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 2px solid #f1f5f9; padding-bottom: 12px; margin-bottom: 18px;">
+                <h2 style="border: none; margin: 0; padding: 0;">💰 Control de Mensualidades, Abonos y Cobros</h2>
+                <span style="font-size: 0.82rem; color: #475569; background: #f1f5f9; padding: 6px 10px; border-radius: 6px;">
+                    🕒 Generación automática cada día 30 (12:00 a. m.) · Plazo de 12 días para pagar
+                </span>
+            </div>
+
+            <div style="background: #f8fafc; padding: 14px; border-radius: 8px; border: 1px solid #e2e8f0; margin-bottom: 16px;">
+                <strong style="font-size: 0.85rem; color: #334155; display: block; margin-bottom: 8px;">➕ Generar Cobro Individual (Consumo Básico, Matrícula, Reconexión o Adicional):</strong>
+                <div class="form-grid" style="margin-bottom: 8px;">
+                    <select id="cobroClienteDoc">
+                        <option value="">Selecciona un cliente...</option>
+                    </select>
+                    <select id="cobroTipoConcepto" onchange="autocompletarValorConcepto()">
+                        <option value="MENSUALIDAD">Consumo Básico / Mensualidad</option>
+                        <option value="MATRICULA">Matrícula Nuevo ($25.000)</option>
+                        <option value="RECONEXION">Reconexión ($15.000)</option>
+                        <option value="ADICIONAL">Cobro Adicional (Opcional)</option>
+                    </select>
+                    <input type="text" id="cobroDetalleExtra" placeholder="Detalle adicional (Opcional)">
+                    <input type="text" inputmode="numeric" class="formato-pesos" id="cobroValorExtra" value="23.000" placeholder="Consumo básico / Valor ($)">
+                </div>
+                <div class="form-grid" style="margin-bottom: 10px;">
+                    <input type="text" inputmode="numeric" class="formato-pesos" id="cobroDescuento" placeholder="Descuento opcional ($)">
+                    <input type="text" id="cobroMotivoDescuento" placeholder="Motivo del descuento (Opcional)">
+                </div>
+                <button class="btn-success" onclick="crearCobroIndividual()">Crear Cobro Individual</button>
+            </div>
+
+            <div id="filtrosCubiculosCobros" style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;">
+                <button type="button" class="btn-primary" data-filtro-concepto="TODOS" onclick="cambiarCubiculoCobros('TODOS')">📋 Todos</button>
+                <button type="button" class="btn-secondary" data-filtro-concepto="MENSUALIDAD" onclick="cambiarCubiculoCobros('MENSUALIDAD')">📅 Mensualidades</button>
+                <button type="button" class="btn-secondary" data-filtro-concepto="MATRICULA" onclick="cambiarCubiculoCobros('MATRICULA')">🧾 Matrículas</button>
+                <button type="button" class="btn-secondary" data-filtro-concepto="CORTES" onclick="cambiarCubiculoCobros('CORTES')">✂️ Cortes</button>
+            </div>
+
+            <div id="barraAccionMensualidades" style="display: none; margin-bottom: 12px; background: #eff6ff; border: 1px solid #bfdbfe; padding: 10px 14px; border-radius: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+                <span style="font-size: 0.85rem; color: #1e3a8a;">
+                    🖨️ <strong>Reparto casa a casa:</strong> imprime todos los tiquetes de mensualidades pendientes listados para entregar en ruta.
+                </span>
+                <button type="button" class="btn-primary" onclick="imprimirTodasLasMensualidades()">
+                    🖨️ Imprimir Todas las Mensualidades
+                </button>
+            </div>
+
+            <div id="barraAccionCortes" style="display: none; margin-bottom: 12px; background: #fef2f2; border: 1px solid #fecaca; padding: 10px 14px; border-radius: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+                <span style="font-size: 0.85rem; color: #991b1b;">
+                    ✂️ <strong>Orden del día para corte (+2 meses de mora):</strong> copia o imprime la ruta con código, nombre, dirección, teléfono y meses atrasados.
+                </span>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button type="button" class="btn-secondary" onclick="copiarListaCortes()">📋 Copiar Lista</button>
+                    <button type="button" class="btn-danger" onclick="imprimirListaCortes()">🖨️ Imprimir Lista de Cortes</button>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 12px;">
+                <input type="text" id="buscarPagoInput" onkeyup="renderizarTablaPagos()" placeholder="🔍 Buscar cobro por código de casa, nombre, cédula o mes..." style="width: 100%; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.9rem;">
+            </div>
+
+            <div id="resumenDeudaFiltro" style="background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 10px 14px; border-radius: 6px; margin-bottom: 12px; font-size: 0.9rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                <span>📌 <strong>Total Deuda Mostrada / Filtrada:</strong></span>
+                <strong id="montoTotalDeudaFiltro" style="font-size: 1.05rem;">$0</strong>
+            </div>
+
+            <div class="tabla-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Cód. Casa</th>
+                            <th>Cliente</th>
+                            <th>Concepto / Mes</th>
+                            <th>Total</th>
+                            <th>Abonado</th>
+                            <th>Saldo Debe</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaAdminPagos">
+                        <tr><td colspan="8">Cargando facturas...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="area-tiquete" style="display: none;"></div>
+
+    <script src="js/config.js"></script>
+    <script src="js/cobros.js"></script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gastos del Negocio - De todo TV</title>
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+    <nav class="navbar">
+        <h1 class="titulo-logo">
+            <img src="img/logo.png" alt="Logo" class="logo">
+            Gastos del Negocio - De todo TV
+        </h1>
+        <div>
+            <a href="admin.html" class="btn-secondary" style="margin-right: 8px; text-decoration: none; padding: 9px 12px; border-radius: 6px;">← Volver al Panel</a>
+            <a href="cobros.html" class="btn-success" style="margin-right: 8px; text-decoration: none; padding: 9px 12px; border-radius: 6px;">Cobros</a>
+            <a href="cierres.html" class="btn-warning" style="text-decoration: none; padding: 9px 12px; border-radius: 6px;">Cierres</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="panel-section">
+            <h2>💸 Registro de Gastos del Negocio</h2>
+            <div class="form-grid">
+                <input type="text" id="gastoConcepto" placeholder="Concepto (Ej: Amplificador, cable, señal)">
+                <input type="text" inputmode="numeric" class="formato-pesos" id="gastoMonto" placeholder="Valor del gasto (Ej: 45.000)">
+                <input type="date" id="gastoFecha">
+            </div>
+            <button class="btn-danger" onclick="registrarGasto()">Registrar Gasto</button>
+
+            <div class="tabla-scroll" style="margin-top: 20px;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Concepto</th>
+                            <th>Monto</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaAdminGastos"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/gastos.js"></script>
+</body>
+</html>
