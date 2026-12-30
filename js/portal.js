@@ -8,6 +8,18 @@ function textoLimpio(valor) {
     return String(valor).trim();
 }
 
+function formatearPesosSeguro(valor) {
+    const numero = Number(valor) || 0;
+    if (typeof formatearPesos === 'function') {
+        return formatearPesos(numero);
+    }
+    return new Intl.NumberFormat('es-CO', {
+        style: 'currency',
+        currency: 'COP',
+        maximumFractionDigits: 0
+    }).format(numero);
+}
+
 function formatearMesTexto(valorMes) {
     const texto = textoLimpio(valorMes);
     if (!texto) return '';
@@ -32,9 +44,9 @@ function formatearMesTexto(valorMes) {
 }
 
 function obtenerEstadoEspanol(pago) {
-    const total = parseFloat(pago.monto) || 0;
-    const abonado = parseFloat(pago.abonado) || 0;
-    const raw = String(pago.estado || pago.ESTADO || '').trim().toUpperCase();
+    const total = parseFloat(pago.monto ?? pago.MONTO ?? pago.valor ?? pago.total ?? 0) || 0;
+    const abonado = parseFloat(pago.abonado ?? pago.ABONADO ?? 0) || 0;
+    const raw = String(pago.estado ?? pago.ESTADO ?? '').trim().toUpperCase();
 
     if (raw === 'PAGADO' || raw === 'CANCELADO') return 'PAGADO';
     if (total > 0 && (abonado >= total || (pago.saldo !== undefined && pago.saldo !== '' && Number(pago.saldo) === 0))) {
@@ -47,8 +59,8 @@ function obtenerEstadoEspanol(pago) {
 function calcularSaldoFactura(pago) {
     const estado = obtenerEstadoEspanol(pago);
     if (estado === 'PAGADO') return 0;
-    const total = parseFloat(pago.monto) || 0;
-    const abonado = parseFloat(pago.abonado) || 0;
+    const total = parseFloat(pago.monto ?? pago.MONTO ?? pago.valor ?? pago.total ?? 0) || 0;
+    const abonado = parseFloat(pago.abonado ?? pago.ABONADO ?? 0) || 0;
     return Math.max(0, total - abonado);
 }
 
@@ -86,8 +98,8 @@ function buscarClienteExacto(datoIngresado) {
     if (!consulta) return null;
 
     return listaClientes.find(cliente => {
-        const codCasa = textoLimpio(cliente.codigo_usuario).toLowerCase();
-        const documento = textoLimpio(cliente.documento).toLowerCase();
+        const codCasa = textoLimpio(cliente.codigo_usuario ?? cliente.CODIGO_USUARIO ?? '').toLowerCase();
+        const documento = textoLimpio(cliente.documento ?? cliente.DOCUMENTO ?? '').toLowerCase();
         return (codCasa && codCasa === consulta) || (documento && documento === consulta);
     }) || null;
 }
@@ -112,18 +124,31 @@ function renderizarTiqueteCliente(cliente, datoConsultado) {
     const empresaNit = typeof EMPRESA_CONFIG !== 'undefined' ? EMPRESA_CONFIG.nit : '900679957-2';
     const empresaTel = typeof EMPRESA_CONFIG !== 'undefined' ? EMPRESA_CONFIG.telefono : '3203460567';
 
-    const docCliente = textoLimpio(cliente.documento);
-    const codCasa = textoLimpio(cliente.codigo_usuario) || '-';
-    const nombreCliente = textoLimpio(cliente.nombre) || '-';
-    const direccionCliente = textoLimpio(cliente.direccion) || '-';
+    const docCliente = textoLimpio(cliente.documento ?? cliente.DOCUMENTO);
+    const codCasa = textoLimpio(cliente.codigo_usuario ?? cliente.CODIGO_USUARIO) || '-';
+    const nombreCliente = textoLimpio(cliente.nombre ?? cliente.NOMBRE) || '-';
+    const direccionCliente = textoLimpio(cliente.direccion ?? cliente.DIRECCION) || '-';
     const tarifaBase = typeof EMPRESA_CONFIG !== 'undefined' ? EMPRESA_CONFIG.tarifaBaseMensual : 23000;
-    const tarifaCliente = parseFloat(cliente.tarifa) || tarifaBase;
+    const tarifaCliente = parseFloat(cliente.tarifa ?? cliente.TARIFA) || tarifaBase;
+
+    const docClienteNorm = docCliente.toLowerCase();
+    const codCasaNorm = codCasa !== '-' ? codCasa.toLowerCase() : '';
 
     const pagosSeguros = Array.isArray(listaPagos) ? listaPagos : [];
-    const facturasCliente = pagosSeguros.filter(p => textoLimpio(p.documento) === docCliente);
+    const facturasCliente = pagosSeguros.filter(p => {
+        const docPago = textoLimpio(p.documento ?? p.DOCUMENTO ?? p.cedula ?? p.CEDULA).toLowerCase();
+        const codPago = textoLimpio(
+            p.codigo_usuario ?? p.CODIGO_USUARIO ?? p.codigo_casa ?? p.CODIGO_CASA ?? p.codigo ?? p.CODIGO
+        ).toLowerCase();
+
+        return (docClienteNorm && docPago === docClienteNorm) ||
+               (codCasaNorm && codPago === codCasaNorm) ||
+               (codCasaNorm && docPago === codCasaNorm);
+    });
+
     const deudaTotalCliente = facturasCliente.reduce((acc, f) => acc + calcularSaldoFactura(f), 0);
 
-    const estaSuspendido = String(cliente.servicio || '').toUpperCase() === 'SUSPENDIDO';
+    const estaSuspendido = String(cliente.servicio ?? cliente.SERVICIO ?? '').toUpperCase() === 'SUSPENDIDO';
     const estadoServicioTexto = estaSuspendido ? 'SUSPENDIDO' : 'ACTIVO';
     const estadoServicioColor = estaSuspendido
         ? 'background:#fee2e2; color:#991b1b; border:1px solid #fca5a5;'
@@ -140,11 +165,11 @@ function renderizarTiqueteCliente(cliente, datoConsultado) {
     const detalleConceptosHtml = facturasCliente.length > 0
         ? facturasCliente.map(f => {
             const estado = obtenerEstadoEspanol(f);
-            const total = parseFloat(f.monto) || 0;
-            const abonado = estado === 'PAGADO' ? total : (parseFloat(f.abonado) || 0);
+            const total = parseFloat(f.monto ?? f.MONTO ?? f.valor ?? f.total ?? 0) || 0;
+            const abonado = estado === 'PAGADO' ? total : (parseFloat(f.abonado ?? f.ABONADO ?? 0) || 0);
             const saldo = calcularSaldoFactura(f);
-            const mesLimpio = formatearMesTexto(f.mes);
-            const conceptoLimpio = textoLimpio(f.concepto) || 'MENSUALIDAD';
+            const mesLimpio = formatearMesTexto(f.mes ?? f.MES);
+            const conceptoLimpio = textoLimpio(f.concepto ?? f.CONCEPTO) || 'MENSUALIDAD';
 
             let badgeStyle = 'background:#fee2e2; color:#991b1b;';
             if (estado === 'PAGADO') badgeStyle = 'background:#dcfce7; color:#166534;';
@@ -162,9 +187,9 @@ function renderizarTiqueteCliente(cliente, datoConsultado) {
                         </span>
                     </div>
                     <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-top:4px; color:#475569; font-size:0.78rem;">
-                        <span>Valor: <strong>${formatearPesos(total)}</strong></span>
-                        <span style="color:#15803d;">Abonado: <strong>${formatearPesos(abonado)}</strong></span>
-                        <span style="color:#b91c1c;">Saldo: <strong>${formatearPesos(saldo)}</strong></span>
+                        <span>Valor: <strong>${formatearPesosSeguro(total)}</strong></span>
+                        <span style="color:#15803d;">Abonado: <strong>${formatearPesosSeguro(abonado)}</strong></span>
+                        <span style="color:#b91c1c;">Saldo: <strong>${formatearPesosSeguro(saldo)}</strong></span>
                     </div>
                 </div>
             `;
@@ -197,7 +222,7 @@ function renderizarTiqueteCliente(cliente, datoConsultado) {
                 <div style="margin-bottom:3px;"><strong>Código Casa:</strong> ${codCasa}</div>
                 <div style="margin-bottom:3px;"><strong>Suscriptor:</strong> ${nombreCliente}</div>
                 <div style="margin-bottom:3px;"><strong>Dirección:</strong> ${direccionCliente}</div>
-                <div><strong>Tarifa mensual:</strong> ${formatearPesos(tarifaCliente)}</div>
+                <div><strong>Tarifa mensual:</strong> ${formatearPesosSeguro(tarifaCliente)}</div>
             </div>
 
             <div style="margin-top:14px;">
@@ -221,7 +246,7 @@ function renderizarTiqueteCliente(cliente, datoConsultado) {
                 align-items:center;
             ">
                 <span style="font-size:0.88rem; font-weight:800;">TOTAL A PAGAR:</span>
-                <span style="font-size:1.1rem; font-weight:800;">${formatearPesos(deudaTotalCliente)}</span>
+                <span style="font-size:1.1rem; font-weight:800;">${formatearPesosSeguro(deudaTotalCliente)}</span>
             </div>
 
             <div style="margin-top:12px; text-align:center; font-size:0.78rem; color:#64748b;">
